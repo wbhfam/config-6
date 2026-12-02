@@ -1,0 +1,26 @@
+// Грамматика учебного конфигурационного языка, вариант 6.
+// Ввод: stdin. Вывод: YAML в stdout.
+
+start: statement*
+
+statement: const_def | expr_stmt
+
+const_def: value "->" NAME
+expr_stmt: value
+
+value: number | string | dict | ref
+
+dict: "{" [pair ("," pair)*] "}"
+pair: NAME ":" value
+
+ref: "?[" NAME "]"
+
+NAME: /[_a-zA-Z][_a-zA-Z0-9]*/
+NUMBER: /[0-9]+/
+STRING: /@"[^"]*"/
+
+number: NUMBER
+string: STRING
+
+%ignore /[ \t\r\n]+/
+%ignore /;[^\n]*/
