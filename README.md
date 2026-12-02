@@ -19,7 +19,12 @@
 
 ## Функции и настройки
 
-Внешних настроек нет — ввод читается из stdin, вывод идёт в stdout.
+Внешних настроек почти нет — ввод читается из stdin, вывод идёт
+в stdout. Один ключ:
+
+- `--constants on/off` — `on` дописывает в выход таблицу
+  объявленных констант; по умолчанию `off`, и выход содержит
+  только вычисленные значения.
 
 Модули:
 
@@ -51,6 +56,21 @@ PYTHONPATH=src python3 -m unittest discover -s tests -t . -v
 
 ```sh
 PYTHONPATH=src python3 -m tool < examples/game.cfg
+```
+
+```yaml
+results:
+  -
+    name: Иван
+    stats:
+      strength: 10
+      agility: 8
+```
+
+С ключом `--constants on` в конец дописывается таблица констант:
+
+```sh
+PYTHONPATH=src python3 -m tool --constants on < examples/game.cfg
 ```
 
 ```yaml

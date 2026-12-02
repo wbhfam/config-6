@@ -46,8 +46,8 @@ def emit_block(value, indent):
     return lines
 
 
-def dump(constants, results):
-    """Превратить константы и итоги в текст YAML."""
+def emit_results(results):
+    """Вывести список итоговых значений."""
     out = ["results:"]
     if not results:
         out.append("  []")
@@ -57,8 +57,12 @@ def dump(constants, results):
             out.extend(emit_block(item, 2))
         else:
             out.append("  - %s" % emit_scalar(item, 0))
-    out.append("")
-    out.append("constants:")
+    return out
+
+
+def emit_constants(constants):
+    """Вывести таблицу объявленных констант."""
+    out = ["", "constants:"]
     if not constants:
         out.append("  {}")
     for key in constants:
@@ -68,4 +72,12 @@ def dump(constants, results):
             out.extend(emit_block(item, 2))
         else:
             out.append("  %s: %s" % (key, emit_scalar(item, 0)))
+    return out
+
+
+def dump(constants, results, show_constants=False):
+    """Превратить константы и итоги в текст YAML."""
+    out = emit_results(results)
+    if show_constants:
+        out.extend(emit_constants(constants))
     return "\n".join(out) + "\n"
