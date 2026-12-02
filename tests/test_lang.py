@@ -7,27 +7,33 @@ from model import evaluate
 
 
 def run(text):
-    """Разобрать и вычислить текст, вернуть константы и итоги."""
+    """Разобрать и вычислить текст, вернуть именованные итоги."""
     return evaluate(parse(text))
 
 
 class TestValues(unittest.TestCase):
     """Числа, строки и словари вычисляются."""
 
-    def test_number(self):
-        """Число даёт целое значение."""
-        consts, _ = run("42 -> answer\n")
-        self.assertEqual(consts, {"answer": 42})
+    def test_named(self):
+        """Ссылка на константу даёт переменную с её именем."""
+        out = run("42 -> answer\n?[answer]\n")
+        self.assertEqual(out, [("answer", 42)])
 
     def test_nested(self):
         """Вложенный словарь вычисляется."""
-        _, out = run('{ a : { b : 1 } } -> data\n?[data]\n')
-        self.assertEqual(out, [{"a": {"b": 1}}])
+        out = run('{ a : { b : 1 } } -> data\n?[data]\n')
+        self.assertEqual(out, [("data", {"a": {"b": 1}})])
 
     def test_forward_ref(self):
         """Ссылка вперёд разрешается двухпроходно."""
-        _, out = run("?[later]\n7 -> later\n")
-        self.assertEqual(out, [7])
+        out = run("?[later]\n7 -> later\n")
+        self.assertEqual(out, [("later", 7)])
+
+    def test_anonymous(self):
+        """Безымянное выражение получает имя result_N."""
+        out = run("7\n{ a : 1 }\n")
+        self.assertEqual(out, [("result_1", 7),
+                               ("result_2", {"a": 1})])
 
 
 class TestErrors(unittest.TestCase):
@@ -47,6 +53,11 @@ class TestErrors(unittest.TestCase):
         """Кольцевая ссылка обнаруживается."""
         with self.assertRaises(ConfigError):
             run("?[a]\n?[b] -> a\n?[a] -> b\n")
+
+    def test_double_name(self):
+        """Два итога с одним именем запрещены."""
+        with self.assertRaises(ConfigError):
+            run("1 -> a\n?[a]\n?[a]\n")
 
 
 if __name__ == "__main__":

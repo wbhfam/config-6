@@ -10,37 +10,29 @@ class TestYaml(unittest.TestCase):
     """Формат выходного YAML."""
 
     def test_layout(self):
-        """По умолчанию только итоги: значения без таблицы."""
-        text = dump({"a": 1}, [1, {"b": 2}])
-        self.assertNotIn("constants:", text)
-        self.assertTrue(text.startswith("results:"))
-
-    def test_constants_key(self):
-        """Ключ constants добавляет таблицу констант."""
-        text = dump({"a": 1}, [1], True)
-        self.assertIn("constants:", text)
-        self.assertIn("a: 1", text)
+        """Каждый итог — переменная YAML с именем."""
+        text = dump([("a", 1), ("b", {"c": 2})])
+        self.assertEqual(text, "a: 1\nb:\n  c: 2\n")
 
     def test_string(self):
         """Строка со двоеточием выводится в кавычках."""
-        self.assertIn('"a: b"', dump({"s": "a: b"}, [], True))
+        self.assertIn('"a: b"', dump([("s", "a: b")]))
 
 
 class TestTool(unittest.TestCase):
     """Сквозные прогоны через translate."""
 
     def test_empty(self):
-        """Пустой ввод даёт пустые итоги без таблицы."""
-        out = translate("")
-        self.assertEqual(out, "results:\n  []\n")
+        """Пустой ввод даёт пустой выход."""
+        self.assertEqual(translate(""), "")
 
     def test_demo(self):
         """Пример из двух областей преобразуется."""
         text = ('@"Иван" -> user\n'
                 '{ name : ?[user], level : 5 } -> hero\n'
                 '?[hero]\n')
-        out = translate(text, True)
-        self.assertIn("user: Иван", out)
+        out = translate(text)
+        self.assertIn("hero:", out)
         self.assertIn("level: 5", out)
 
 

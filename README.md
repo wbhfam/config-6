@@ -19,22 +19,23 @@
 
 ## Функции и настройки
 
-Внешних настроек почти нет — ввод читается из stdin, вывод идёт
-в stdout. Один ключ:
+Внешних настроек нет — ввод читается из stdin, вывод идёт
+в stdout.
 
-- `--constants on/off` — `on` дописывает в выход таблицу
-  объявленных констант; по умолчанию `off`, и выход содержит
-  только вычисленные значения.
+Каждое вычисление `?[имя]` верхнего уровня становится
+переменной YAML с этим именем. Безымянное выражение получает
+имя `result_1`, `result_2` и так далее. Объявления констант
+в выход не попадают — только вычисленные значения.
 
 Модули:
 
 - `src/cfgparse.py`: `load_parser()` строит Lark-парсер,
   `parse(text)` возвращает дерево разбора;
-- `src/model.py`: `evaluate(tree)` возвращает словарь констант
-  и список значений верхних выражений. Ссылки вперёд разрешаются,
-  кольца и неизвестные имена дают ошибку;
-- `src/yaml_emit.py`: `dump(constants, results)` превращает данные
-  в текст YAML без сторонних библиотек;
+- `src/model.py`: `evaluate(tree)` возвращает именованные итоги:
+  каждое `?[имя]` даёт пару (имя, значение). Ссылки вперёд
+  разрешаются, кольца и неизвестные имена дают ошибку;
+- `src/yaml_emit.py`: `dump(results)` превращает именованные
+  итоги в текст YAML без сторонних библиотек;
 - `src/tool.py`: `translate(text)` связывает разбор и вывод,
   `main()` читает stdin и пишет stdout.
 
@@ -59,38 +60,11 @@ PYTHONPATH=src python3 -m tool < examples/game.cfg
 ```
 
 ```yaml
-results:
-  -
-    name: Иван
-    stats:
-      strength: 10
-      agility: 8
-```
-
-С ключом `--constants on` в конец дописывается таблица констант:
-
-```sh
-PYTHONPATH=src python3 -m tool --constants on < examples/game.cfg
-```
-
-```yaml
-results:
-  -
-    name: Иван
-    stats:
-      strength: 10
-      agility: 8
-
-constants:
-  hero_name: Иван
-  hero_stats:
+hero:
+  name: Иван
+  stats:
     strength: 10
     agility: 8
-  hero:
-    name: Иван
-    stats:
-      strength: 10
-      agility: 8
 ```
 
 Настройки сервера:

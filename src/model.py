@@ -87,15 +87,24 @@ def eval_name(name, defs, cache, busy):
 
 
 def evaluate(tree):
-    """Вычислить все объявления и выражения верхнего уровня."""
+    """Вычислить итоги верхнего уровня с именами для YAML."""
     defs, order = collect_defs(tree)
     cache = {}
-    constants = {}
     for name in order:
-        constants[name] = eval_name(name, defs, cache, set())
+        eval_name(name, defs, cache, set())
     results = []
+    auto = 0
     for stmt in statements_of(tree):
         if stmt.data == "expr_stmt":
-            results.append(eval_node(stmt.children[0], defs,
-                                     cache, set()))
-    return constants, results
+            node = stmt.children[0]
+            value = eval_node(node, defs, cache, set())
+            inner = node.children[0]
+            if inner.data == "ref":
+                out_name = inner.children[0].value
+            else:
+                auto += 1
+                out_name = "result_%d" % auto
+            if any(out_name == old for old, _ in results):
+                raise ConfigError("повторное значение: %s" % out_name)
+            results.append((out_name, value))
+    return results

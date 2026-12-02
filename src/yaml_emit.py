@@ -75,9 +75,15 @@ def emit_constants(constants):
     return out
 
 
-def dump(constants, results, show_constants=False):
-    """Превратить константы и итоги в текст YAML."""
-    out = emit_results(results)
-    if show_constants:
-        out.extend(emit_constants(constants))
+def dump(results):
+    """Превратить именованные итоги в текст YAML."""
+    if not results:
+        return ""
+    out = []
+    for key, item in results:
+        if isinstance(item, dict) and item:
+            out.append("%s:" % key)
+            out.extend(emit_block(item, 1))
+        else:
+            out.append("%s: %s" % (key, emit_scalar(item, 0)))
     return "\n".join(out) + "\n"
